@@ -1,0 +1,49 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Vendor Ledger (SvelteKit on Lambda with a Function URL)
+
+Parameters:
+  DatabaseUrl: { Type: String, NoEcho: true, Description: Supabase transaction pooler URL for app_backend }
+  JwtSecret: { Type: String, NoEcho: true, MinLength: 32 }
+  PublicUrl: { Type: String, Default: '', Description: 'Public URL of the app, no trailing slash. Set after the first deploy.' }
+  SmtpUrl: { Type: String, NoEcho: true, Default: '' }
+  MailFrom: { Type: String, Default: 'Vendor Ledger <no-reply@example.com>' }
+
+Conditions:
+  HasPublicUrl: !Not [!Equals [!Ref PublicUrl, '']]
+
+Resources:
+  App:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../dist/lambda/
+      Handler: run.sh
+      Runtime: nodejs22.x
+      Architectures: [x86_64]
+      MemorySize: 1024
+      Timeout: 30
+      Layers:
+        - !Sub arn:aws:lambda:${AWS::Region}:753240598075:layer:LambdaAdapterLayerX86:30
+      Environment:
+        Variables:
+          AWS_LAMBDA_EXEC_WRAPPER: /opt/bootstrap
+          AWS_LWA_PORT: '3000'
+          PORT: '3000'
+          NODE_ENV: production
+          DATABASE_URL: !Ref DatabaseUrl
+          DATABASE_SSL: require
+          JWT_SECRET: !Ref JwtSecret
+          # Used in emailed and invite links.
+          APP_URL: !If [HasPublicUrl, !Ref PublicUrl, 'http://localhost:3000']
+          # Without ORIGIN the Function URL host header is used.
+          ORIGIN: !If [HasPublicUrl, !Ref PublicUrl, !Ref 'AWS::NoValue']
+          ADDRESS_HEADER: x-forwarded-for
+          XFF_DEPTH: '1'
+          SMTP_URL: !Ref SmtpUrl
+          MAIL_FROM: !Ref MailFrom
+      FunctionUrlConfig:
+        AuthType: NONE
+
+Outputs:
+  Url:
+    Value: !GetAtt AppUrl.FunctionUrl

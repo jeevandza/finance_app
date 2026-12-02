@@ -1,0 +1,53 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@custom-variant dark (&:is(.dark *));
+
+:root {
+	--bg: #f6f7f9; --fg: #141a2e; --card: #fff; --muted: #eef0f4; --subtle: #5b647a; --line: #e2e5ec; --field: #d4d8e2;
+	--primary: #2b2f77; --on-primary: #fff; --success: #12753a; --expense: #c0262d; --warning: #a15c00; --accent: #4f55c4;
+}
+.dark {
+	--bg: #0b0e19; --fg: #e8eaf3; --card: #131829; --muted: #1b2136; --subtle: #98a1ba; --line: #252d47; --field: #313a5a;
+	--primary: #8b91f0; --on-primary: #0d1030; --success: #4cc97c; --expense: #f47a7f; --warning: #e9ab47; --accent: #8b91f0;
+	color-scheme: dark;
+}
+@theme inline {
+	--font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+	--color-bg: var(--bg); --color-fg: var(--fg); --color-card: var(--card); --color-muted: var(--muted); --color-subtle: var(--subtle);
+	--color-line: var(--line); --color-field: var(--field); --color-primary: var(--primary); --color-on-primary: var(--on-primary);
+	--color-success: var(--success); --color-expense: var(--expense); --color-warning: var(--warning); --color-accent: var(--accent);
+}
+@layer base {
+	* { border-color: var(--line); }
+	body { background: var(--bg); color: var(--fg); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+	button:not(:disabled), select, summary { cursor: pointer; }
+	:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+}
+@layer components {
+	.btn { @apply inline-flex h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 md:h-9; }
+	.btn-primary { @apply bg-primary text-on-primary hover:opacity-90; }
+	.btn-outline { @apply border border-field bg-card hover:bg-muted; }
+	.btn-ghost { @apply hover:bg-muted; }
+	.btn-danger { @apply border border-field bg-card text-expense hover:bg-expense/10; }
+	.icon-btn { @apply grid size-11 shrink-0 place-items-center rounded-lg hover:bg-muted md:size-9; }
+	/* 16px text on phones stops iOS zooming into fields */
+	.input { @apply h-12 w-full min-w-0 rounded-lg border border-field bg-card px-3 text-base disabled:opacity-60 md:h-9 md:text-sm; }
+	textarea.input { @apply h-auto min-h-20 py-2.5 md:h-auto; }
+	.card { @apply min-w-0 rounded-xl border bg-card shadow-xs; }
+	.card-title { @apply px-4 pt-4 text-sm font-semibold md:px-5; }
+	.badge { @apply inline-flex items-center whitespace-nowrap rounded-full bg-muted px-2 py-0.5 text-xs font-medium; }
+	.badge-success { @apply bg-success/12 text-success; }
+	.badge-danger { @apply bg-expense/12 text-expense; }
+	.badge-warning { @apply bg-warning/15 text-warning; }
+	.badge-primary { @apply bg-primary/12 text-primary; }
+	.money { font-variant-numeric: tabular-nums; }
+	.th { @apply px-3 py-2.5 text-left text-xs font-medium text-subtle first:pl-5 last:pr-5; }
+	.td { @apply px-3 py-3 first:pl-5 last:pr-5; }
+}
+dialog.modal { margin: auto auto 0; width: 100%; max-width: 100%; max-height: 92dvh; border: 1px solid var(--line); border-radius: 1rem 1rem 0 0; background: var(--card); color: var(--fg); padding: 0; }
+dialog.modal::backdrop { background: rgb(0 0 0 / 0.45); }
+dialog.modal[open] { display: flex; flex-direction: column; animation: up 0.18s ease-out; }
+@media (min-width: 768px) { dialog.modal { margin: auto; max-width: 36rem; border-radius: 0.75rem; max-height: 90dvh; } }
+@keyframes up { from { transform: translateY(1.5rem); opacity: 0; } }
+html:has(dialog[open]) { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { dialog.modal[open] { animation: none; } }
